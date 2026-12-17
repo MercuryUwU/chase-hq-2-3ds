@@ -227,30 +227,14 @@ static inline uint32_t pat_row(uint16_t entry, int row) {
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
 }
 
-// pattern expansion tables: one byte of pattern = 2 pixels -> uint16 (little-endian: first pixel in low byte)
-static uint16_t ex_n[256], ex_f[256], nz_n[256], nz_f[256];
-static int ex_ready;
-static void ex_init(void) {
-    for (int b = 0; b < 256; b++) {
-        int hi = b >> 4, lo = b & 15;
-        ex_n[b] = (uint16_t)(hi | (lo << 8));            // normal: hi nibble is the left pixel
-        ex_f[b] = (uint16_t)(lo | (hi << 8));            // h-flipped
-        nz_n[b] = (uint16_t)((hi ? 0x00FF : 0) | (lo ? 0xFF00 : 0));
-        nz_f[b] = (uint16_t)((lo ? 0x00FF : 0) | (hi ? 0xFF00 : 0));
-    }
-    ex_ready = 1;
-}
 static inline void put8(uint8_t *dst, uint16_t entry, uint32_t bits) {
     if (!bits) { memset(dst, 0, 8); return; }
-    uint16_t a = (uint16_t)((((entry >> 15) & 1) << 6) | (((entry >> 13) & 3) << 4));
-    a |= (uint16_t)(a << 8);
-    uint16_t w[4];
+    uint8_t attr = (uint8_t)((((entry >> 15) & 1) << 6) | (((entry >> 13) & 3) << 4));
     if (entry & 0x0800) {
-        for (int i = 0; i < 4; i++) { int b = (bits >> (i * 8)) & 0xFF; w[i] = (uint16_t)(ex_f[b] | (a & nz_f[b])); }
+        for (int i = 0; i < 8; i++) { uint8_t c = (uint8_t)((bits >> (i * 4)) & 15); dst[i] = c ? (uint8_t)(attr | c) : 0; }
     } else {
-        for (int i = 0; i < 4; i++) { int b = (bits >> (24 - i * 8)) & 0xFF; w[i] = (uint16_t)(ex_n[b] | (a & nz_n[b])); }
+        for (int i = 0; i < 8; i++) { uint8_t c = (uint8_t)((bits >> (28 - i * 4)) & 15); dst[i] = c ? (uint8_t)(attr | c) : 0; }
     }
-    memcpy(dst, w, 8);
 }
 
 static const int plane_cells[4] = { 32, 64, 32, 128 };
@@ -304,9 +288,8 @@ static void render_window(uint8_t *out, int y, int x_from, int x_to) {
     }
 }
 
-static int render_sprites(uint8_t *out, int width, int y) {
+static void render_sprites(uint8_t *out, int width, int y) {
     memset(out, 0, (size_t)width);
-    int any = 0;
     uint32_t sat = h40() ? (uint32_t)(V.reg[5] & 0x7E) << 9 : (uint32_t)(V.reg[5] & 0x7F) << 9;
     int maxspr = h40() ? 80 : 64;
     int maxline = h40() ? 20 : 16;
@@ -346,21 +329,18 @@ static int render_sprites(uint8_t *out, int width, int y) {
                     if (!col) continue;
                     if (out[x]) { V.sprite_col = 1; continue; }
                     out[x] = (uint8_t)(a | col);
-                    any = 1;
                 }
             }
             if (pix >= maxpix) break;
         }
         link = nlink;
     } while (link && ++count < maxspr);
-    return any;
 }
 
 int g_skip_render;
 void vdp_render_line(int y) {
     if (g_skip_render) return;
     if (!ranks_ready) ranks_init();
-    if (!ex_ready) ex_init();
     int width = h40() ? 320 : 256;
     g_fb_width = width;
     uint16_t *dst = g_fb[y] + (320 - width) / 2;
@@ -384,15 +364,9 @@ void vdp_render_line(int y) {
         if (wright) { if (whp < width) render_window(lineA, y, whp, width); }
         else if (whp > 0) render_window(lineA, y, 0, whp);
     }
-    int anyspr = render_sprites(lineS, width, y);
+    render_sprites(lineS, width, y);
     const uint8_t *A = lineA + M, *B = lineB + M, *Sp = lineS;
-    if (!(V.reg[12] & 0x08) && !anyspr) {
-        for (int x = 0; x < width; x++) {
-            uint16_t m = rankA[A[x] & 0x7F], t = rankB[B[x] & 0x7F];
-            if (t > m) m = t;
-            dst[x] = m ? pal565[m & 63] : backdrop;
-        }
-    } else if (!(V.reg[12] & 0x08)) {
+    if (!(V.reg[12] & 0x08)) {
         for (int x = 0; x < width; x++) {
             uint16_t m = rankS[Sp[x] & 0x7F], t = rankA[A[x] & 0x7F];
             if (t > m) m = t;

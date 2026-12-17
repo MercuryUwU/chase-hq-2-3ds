@@ -254,24 +254,14 @@ static void setup_scale(int w) {
 static void blit_top(void) {
     if (g_fb_width != cur_w || scale_mode != cur_mode) setup_scale(g_fb_width);
     uint16_t *fb = (uint16_t *)gfxGetFramebuffer(GFX_TOP, GFX_LEFT, NULL, NULL);
-    if (scale_mode == 0) {
-        // 1:1: each screen column is a source column, rows 8..231 hold source rows 0..223
-        for (int x = 0; x < 400; x++) {
-            uint16_t *col = fb + x * 240;
-            int sx = xsrc[x];
-            if (sx < 0) { memset(col, 0, 480); continue; }
-            memset(col, 0, 16);                    // bottom 8 rows (y 232..239)
-            memset(col + 232, 0, 16);              // top 8 rows (y 0..7)
-            const uint16_t *src = &g_fb[223][sx];
-            uint16_t *d = col + 8;                 // fb row 8 from the bottom = source row 223
-            for (int i = 0; i < 224; i++) { d[i] = *src; src -= 320; }
-        }
-        return;
-    }
     for (int x = 0; x < 400; x++) {
         uint16_t *col = fb + x * 240 + 239;
         int sx = xsrc[x];
-        for (int y = 0; y < 240; y++) col[-y] = g_fb[ysrc[y]][sx];
+        if (sx < 0) { memset(fb + x * 240, 0, 480); continue; }
+        for (int y = 0; y < 240; y++) {
+            int sy = ysrc[y];
+            col[-y] = sy < 0 ? 0 : g_fb[sy][sx];
+        }
     }
 }
 
@@ -469,9 +459,7 @@ int main(void) {
         if (status_timer && --status_timer == 0) { status[0] = 0; menu_dirty = 1; }
         if (menu_dirty) draw_menu();
         gfxFlushBuffers();
-        // A skipped frame keeps showing the last drawn picture: do not swap, or the older
-        // back buffer (two frames old) would flash up and the picture would jump back.
-        if (!g_skip_render) gfxSwapBuffers();
+        gfxSwapBuffers();
         gspWaitForVBlank();
         tprev = svcGetSystemTick();
         if ((frame % 600) == 0) { static u64 t0; u64 t = osGetTime(); logmsg("frame %d pc=%06lX emu %.1f ms, fps %.1f", frame, (unsigned long)cpu_pc(), ms, t0 ? 600000.0 / (double)(t - t0) : 0.0); t0 = t; }

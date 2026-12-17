@@ -1,6 +1,6 @@
 # Chase H.Q. II for 3DS
 
-> **Version 0.2.** Chase H.Q. II (Sega Genesis, USA) running natively on New 3DS / New 2DS XL at full speed. Not an emulator: the game's 68000 code is recompiled to C and runs on a small Mega Drive runtime made for the 3DS.
+> **Version 0.1.** Chase H.Q. II (Sega Genesis, USA) running natively on New 3DS / New 2DS XL at full speed. Not an emulator: the game's 68000 code is recompiled to C and runs on a small Mega Drive runtime made for the 3DS.
 
 ![cover](images/cover.png)
 
@@ -10,7 +10,7 @@ Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryu
 
 ## Download
 
-- [Download 0.2 from Releases](../../releases/latest) (`.cia` for FBI and `.3dsx` for the Homebrew Launcher), or [directly from this repo](downloads/ChaseHQII-3DS-v0.2.zip).
+- [Download 0.1 from Releases](../../releases/latest) (`.cia` for FBI and `.3dsx` for the Homebrew Launcher), or [directly from this repo](downloads/ChaseHQII-3DS-v0.1.zip).
 
 **No game is included.** You need your own Chase H.Q. II (USA) ROM, dumped from your own cartridge. Please don't ask for ROMs or post them in issues.
 
@@ -19,14 +19,11 @@ Your 3DS needs custom firmware (Luma3DS).
 1. Install `ChaseHQII.cia` with FBI, or start `ChaseHQII.3dsx` from the Homebrew Launcher.
 2. Put your Chase H.Q. II (USA) ROM (.md/.bin/.gen, any name) in `/3ds/ChaseHQII/` (or `/roms/genesis/`, `/roms/megadrive/`).
 
-## New in 0.2
-- Faster graphics (about 16% less work per frame) and a faster top-screen copy.
-
 ## New in 0.1
 - First release: touch menu on the bottom screen with State slot 1-3, Save state, Load state, Screen (Original / Wide), Sound On/Off and Reset game. States survive a power-off.
 
 ## Fixed
-- The picture jumped back and forth for a moment when the car turned left or right (0.2).
+- Nothing yet (first release).
 
 ## Known issues
 - Old 3DS / 3DS XL / 2DS: not tested, it would be slow there (FM sound uses the New 3DS's extra CPU core).

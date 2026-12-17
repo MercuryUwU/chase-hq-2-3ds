@@ -63,7 +63,6 @@ int main(int argc, char **argv) {
         int dohash = (fr % 60) == 0 || fr == frames - 1 || fr == savef;
         if (dohash) h = crc32_buf(S.ram, sizeof S.ram) ^ crc32_buf(V.vram, sizeof V.vram) ^ crc32_buf(g_fb, sizeof g_fb);
         if (dohash) printf("frame %d hash %08X pc %06X\n", fr, h, cpu_pc());
-        if (getenv("DUMPREG") && fr == atoi(getenv("DUMPREG"))) { for (int r = 0; r < 24; r++) printf("R%d=%02X ", r, V.reg[r]); printf("\nvsram:"); for (int i = 0; i < 40; i++) printf(" %X", V.vsram[i]); printf("\n"); }
         for (int s = 0; s < nshots; s++) if (shots[s] == fr) { char nm[64]; snprintf(nm, sizeof nm, "shot%05d.ppm", fr); shot(nm); }
         if (fr == savef) { state = malloc(md_state_size()); md_state_save(state); printf("saved at %d hash %08X\n", fr, h);
             FILE *sf = fopen("state.bin", "wb"); fwrite(state, 1, md_state_size(), sf); fclose(sf); }
