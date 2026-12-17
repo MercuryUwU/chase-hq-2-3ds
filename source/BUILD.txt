@@ -1,0 +1,17 @@
+Building Chase H.Q. II for 3DS
+==============================
+You need your own Chase H.Q. II (USA) ROM (512 KB, CRC32 F39E4BF2). It is never included.
+
+Toolchain: devkitARM (devkitPro) with libctru, plus makerom and bannertool on PATH
+(the build script looks for them in tools/; get them from their own projects).
+
+1. tools/recomp.py statically recompiles the game's 68000 code to C, using the
+   vectors and the extra entry points in tools/chq2_extra.txt (a list of code
+   addresses, made with the host runner's -prof option).
+2. platform/build_3ds.sh <recomp-output-dir> <out-dir> builds ChaseHQII.3dsx and ChaseHQII.cia.
+3. tools/build_host.sh <recomp-output-dir> <bin> builds a PC test runner
+   (args: frames, -i interpreter, -pad, -shot, -prof, -wav, -save/-load).
+
+Runtime: runtime/md.c (bus, I/O, Z80 glue, frame loop, states), vdp.c (graphics),
+cpu.c, audio.cpp (ymfm YM2612 + PSG), main_3ds.c (3DS app and touch menu).
+Third-party: musashi/ (Musashi 68000), ext/ymfm, ext/z80, OpenDSP (built separately).

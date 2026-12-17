@@ -1,0 +1,68 @@
+name: Bug report
+description: Tell us about something that doesn't work in Chase H.Q. II for 3DS
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Please fill in what you can. **Never upload or link a ROM.**
+  - type: dropdown
+    id: model
+    attributes:
+      label: 3DS model
+      options:
+        - New 2DS XL
+        - New 3DS XL
+        - New 3DS
+        - Old 3DS / 3DS XL / 2DS
+        - Emulator (Azahar / Citra / other)
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: System version and Luma3DS version
+      description: Shown on the bottom right of System Settings, and in the Luma3DS menu (L + Down + Select).
+      placeholder: "e.g. 11.17.0-50U, Luma3DS v13.1"
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: The version from the download you used.
+      placeholder: "e.g. 0.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you start it?
+      options:
+        - .cia from the HOME Menu
+        - .3dsx from the Homebrew Launcher
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Start the game
+        2. Go to ...
+        3. See the problem
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings you used
+      description: "Anything you changed in the SELECT settings menu."
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file or crash photo
+      description: |
+        Drag and drop `/3ds/ChaseHQII/log.txt` from your SD card here, and/or a photo of the screen (for example a Luma3DS crash screen).
