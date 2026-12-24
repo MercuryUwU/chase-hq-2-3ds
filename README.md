@@ -25,9 +25,6 @@ Your 3DS needs custom firmware (Luma3DS).
 ## Fixed
 - Nothing yet (first release).
 
-## Known issues
-- Old 3DS / 3DS XL / 2DS: not tested, it would be slow there (FM sound uses the New 3DS's extra CPU core).
-
 ## Controls
 
 | 3DS | Does |
