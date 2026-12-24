@@ -15,3 +15,5 @@ Toolchain: devkitARM (devkitPro) with libctru, plus makerom and bannertool on PA
 Runtime: runtime/md.c (bus, I/O, Z80 glue, frame loop, states), vdp.c (graphics),
 cpu.c, audio.cpp (ymfm YM2612 + PSG), main_3ds.c (3DS app and touch menu).
 Third-party: musashi/ (Musashi 68000), ext/ymfm, ext/z80, OpenDSP (built separately).
+
+v1.0 (2026-12-24): the v0.1 build with only the version number changed.
